@@ -36,7 +36,7 @@ class CategoriaController extends Categoria {
 
             const dadosRecebidosCategoria = req.body;
 
-            // Validação do nome
+          
             if (
                 typeof dadosRecebidosCategoria.nome !== "string" ||
                 dadosRecebidosCategoria.nome.trim() === ""
@@ -47,11 +47,11 @@ class CategoriaController extends Categoria {
                 });
             }
 
-            // Remove espaços desnecessários
+           
             const nomeCategoria =
                 dadosRecebidosCategoria.nome.trim();
 
-            // Validação do tamanho
+            
             if (nomeCategoria.length > 80) {
 
                 return res.status(400).json({
