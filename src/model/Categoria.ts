@@ -32,9 +32,10 @@ class Categoria {
     }
 
     static async listarCategorias(): Promise<Array<Categoria> | null> {
+
         try {
 
-            let listaDeCategorias: Array<Categoria> = [];
+            const listaDeCategorias: Array<Categoria> = [];
 
             const querySelectCategorias = `
                 SELECT *
@@ -42,11 +43,12 @@ class Categoria {
                 ORDER BY nome;
             `;
 
-            const respostaBD = await database.query(querySelectCategorias);
+            const respostaBD =
+                await database.query(querySelectCategorias);
 
             respostaBD.rows.forEach((categoriaBD) => {
 
-                const novaCategoria: Categoria = new Categoria(
+                const novaCategoria = new Categoria(
                     categoriaBD.id_categoria,
                     categoriaBD.nome
                 );
@@ -58,7 +60,9 @@ class Categoria {
 
         } catch (error) {
 
-            console.error(`Erro na consulta ao banco de dados. ${error}`);
+            console.error(
+                `Erro na consulta ao banco de dados. ${error}`
+            );
 
             return null;
         }
@@ -81,14 +85,12 @@ class Categoria {
                 [idCategoria]
             );
 
-            if (respostaBD.rowCount != 0) {
+            if (respostaBD.rowCount !== 0) {
 
-                const categoria: Categoria = new Categoria(
+                return new Categoria(
                     respostaBD.rows[0].id_categoria,
                     respostaBD.rows[0].nome
                 );
-
-                return categoria;
             }
 
             return null;
@@ -122,21 +124,45 @@ class Categoria {
                 ]
             );
 
-            if (respostaBD.rows.length > 0) {
-
-                console.info(
-                    `Categoria cadastrada com sucesso. ID: ${respostaBD.rows[0].id_categoria}`
-                );
-
-                return true;
-            }
-
-            return false;
+            return respostaBD.rows.length > 0;
 
         } catch (error) {
 
             console.error(
                 `Erro na consulta ao banco de dados. ${error}`
+            );
+
+            return false;
+        }
+    }
+
+    static async atualizarCategoria(
+        categoria: Categoria
+    ): Promise<boolean> {
+
+        try {
+
+            const queryUpdateCategoria = `
+                UPDATE categoria
+                SET nome = $1
+                WHERE id_categoria = $2;
+            `;
+
+            const respostaBD = await database.query(
+                queryUpdateCategoria,
+                [
+                    categoria.getNome(),
+                    categoria.getIdCategoria()
+                ]
+            );
+
+            return respostaBD.rowCount !== null &&
+                respostaBD.rowCount > 0;
+
+        } catch (error) {
+
+            console.error(
+                `Erro ao atualizar categoria no banco de dados. ${error}`
             );
 
             return false;
