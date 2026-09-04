@@ -3,17 +3,16 @@ import type { Request, Response } from "express";
 
 class ProdutoController extends Produto {
 
-    static async todos(
-        req: Request,
-        res: Response
-    ): Promise<Response> {
+    static async todos(req: Request, res: Response): Promise<Response> {
         try {
+
             const listarProdutos: Array<Produto> | null =
                 await Produto.listarProdutos();
 
             return res.status(200).json(listarProdutos);
 
         } catch (error) {
+
             console.error(`Erro ao consultar modelo. ${error}`);
 
             return res.status(500).json({
@@ -26,7 +25,9 @@ class ProdutoController extends Produto {
         req: Request,
         res: Response
     ): Promise<Response> {
+
         try {
+
             const dadosRecebidosProduto = req.body;
 
             if (
@@ -36,8 +37,7 @@ class ProdutoController extends Produto {
                 dadosRecebidosProduto.idCategoria <= 0
             ) {
                 return res.status(400).json({
-                    mensagem:
-                        "O idCategoria é obrigatório e deve ser maior que zero."
+                    mensagem: "O idCategoria é obrigatório e deve ser maior que zero."
                 });
             }
 
@@ -86,8 +86,7 @@ class ProdutoController extends Produto {
                 dadosRecebidosProduto.quantidadeDisponivel < 0
             ) {
                 return res.status(400).json({
-                    mensagem:
-                        "A quantidade disponível não pode ser negativa."
+                    mensagem: "A quantidade disponível não pode ser negativa."
                 });
             }
 
@@ -98,8 +97,7 @@ class ProdutoController extends Produto {
                 dadosRecebidosProduto.quantidadeMinima < 0
             ) {
                 return res.status(400).json({
-                    mensagem:
-                        "A quantidade mínima não pode ser negativa."
+                    mensagem: "A quantidade mínima não pode ser negativa."
                 });
             }
 
@@ -142,16 +140,20 @@ class ProdutoController extends Produto {
                 await Produto.cadastrarProduto(produto);
 
             if (respostaModelo) {
+
                 return res.status(201).json({
                     mensagem: "Produto cadastrado com sucesso."
                 });
+
+            } else {
+
+                return res.status(400).json({
+                    mensagem: "Erro ao cadastrar produto."
+                });
             }
 
-            return res.status(400).json({
-                mensagem: "Erro ao cadastrar produto."
-            });
-
         } catch (error) {
+
             console.error(`Erro no modelo. ${error}`);
 
             return res.status(500).json({
@@ -160,66 +162,30 @@ class ProdutoController extends Produto {
         }
     }
 
-    static async produto(
-        req: Request,
-        res: Response
-    ): Promise<Response> {
-        try {
-            const idProduto: number =
-                parseInt(req.params.idProduto as string);
-
-            if (isNaN(idProduto) || idProduto <= 0) {
-                return res.status(400).json({
-                    mensagem: "ID inválido."
-                });
-            }
-
-            const respostaModelo =
-                await Produto.listarProduto(idProduto);
-
-            if (respostaModelo === null) {
-                return res.status(404).json({
-                    mensagem: "Produto não encontrado."
-                });
-            }
-
-            return res.status(200).json(respostaModelo);
-
-        } catch (error) {
-            console.error(`Erro ao acesso o modelo. ${error}`);
-
-            return res.status(500).json({
-                mensagem:
-                    "Não foi possível recuperar o produto."
-            });
-        }
-    }
-
+    // ATUALIZAR PRODUTO
     static async atualizar(
         req: Request,
         res: Response
     ): Promise<Response> {
-        try {
-            const idProduto: number =
-                parseInt(req.params.idProduto as string);
 
-            if (isNaN(idProduto) || idProduto <= 0) {
+        try {
+
+            const idProduto = Number(req.params.idProduto);
+
+            if (!Number.isInteger(idProduto) || idProduto <= 0) {
                 return res.status(400).json({
-                    mensagem: "ID inválido."
+                    mensagem: "ID do produto inválido."
                 });
             }
 
             const dadosRecebidosProduto = req.body;
 
             if (
-                dadosRecebidosProduto.idCategoria === undefined ||
-                dadosRecebidosProduto.idCategoria === null ||
                 typeof dadosRecebidosProduto.idCategoria !== "number" ||
                 dadosRecebidosProduto.idCategoria <= 0
             ) {
                 return res.status(400).json({
-                    mensagem:
-                        "O idCategoria é obrigatório e deve ser maior que zero."
+                    mensagem: "O idCategoria é obrigatório e deve ser maior que zero."
                 });
             }
 
@@ -251,52 +217,26 @@ class ProdutoController extends Produto {
             }
 
             if (
-                dadosRecebidosProduto.precoUnitario === undefined ||
-                dadosRecebidosProduto.precoUnitario === null ||
                 typeof dadosRecebidosProduto.precoUnitario !== "number" ||
-                dadosRecebidosProduto.precoUnitario <= 0
+                dadosRecebidosProduto.precoUnitario < 0
             ) {
                 return res.status(400).json({
-                    mensagem: "O preço unitário deve ser maior que zero."
+                    mensagem: "O preço unitário deve ser maior ou igual a zero."
                 });
             }
 
             if (
-                dadosRecebidosProduto.quantidadeDisponivel === undefined ||
-                dadosRecebidosProduto.quantidadeDisponivel === null ||
-                typeof dadosRecebidosProduto.quantidadeDisponivel !== "number" ||
-                dadosRecebidosProduto.quantidadeDisponivel < 0
-            ) {
-                return res.status(400).json({
-                    mensagem:
-                        "A quantidade disponível não pode ser negativa."
-                });
-            }
-
-            if (
-                dadosRecebidosProduto.quantidadeMinima === undefined ||
-                dadosRecebidosProduto.quantidadeMinima === null ||
                 typeof dadosRecebidosProduto.quantidadeMinima !== "number" ||
                 dadosRecebidosProduto.quantidadeMinima < 0
             ) {
                 return res.status(400).json({
-                    mensagem:
-                        "A quantidade mínima não pode ser negativa."
+                    mensagem: "A quantidade mínima não pode ser negativa."
                 });
             }
 
             if (typeof dadosRecebidosProduto.ativo !== "boolean") {
                 return res.status(400).json({
                     mensagem: "O campo ativo deve ser true ou false."
-                });
-            }
-
-            const produtoExistente =
-                await Produto.listarProduto(idProduto);
-
-            if (produtoExistente === null) {
-                return res.status(404).json({
-                    mensagem: "Produto não encontrado."
                 });
             }
 
@@ -307,31 +247,62 @@ class ProdutoController extends Produto {
                 dadosRecebidosProduto.nome,
                 dadosRecebidosProduto.descricao,
                 dadosRecebidosProduto.precoUnitario,
-                dadosRecebidosProduto.quantidadeDisponivel,
+                0,
                 dadosRecebidosProduto.quantidadeMinima,
                 dadosRecebidosProduto.ativo,
-                produtoExistente.getDataCadastro()
+                new Date()
             );
 
             const respostaModelo =
                 await Produto.atualizarProduto(produto);
 
-            if (respostaModelo) {
-                return res.status(200).json({
-                    mensagem: "Produto atualizado com sucesso."
+            if (!respostaModelo) {
+                return res.status(404).json({
+                    mensagem: "Produto não encontrado."
                 });
             }
 
-            return res.status(400).json({
-                mensagem: "Erro ao atualizar produto."
+            return res.status(200).json({
+                mensagem: "Produto atualizado com sucesso."
             });
 
         } catch (error) {
+
             console.error(`Erro ao atualizar produto. ${error}`);
 
             return res.status(500).json({
-                mensagem:
-                    "Não foi possível atualizar o produto."
+                mensagem: "Não foi possível atualizar o produto."
+            });
+        }
+    }
+
+    static async procurarId(
+        req: Request,
+        res: Response
+    ): Promise<Response> {
+
+        try {
+
+            const idProduto: number =
+                parseInt(req.params.idProduto as string);
+
+            if (isNaN(idProduto) || idProduto <= 0) {
+                return res.status(400).json({
+                    mensagem: "ID inválido."
+                });
+            }
+
+            const respostaModelo =
+                await Produto.listarProduto(idProduto);
+
+            return res.status(200).json(respostaModelo);
+
+        } catch (error) {
+
+            console.error(`Erro ao acesso o modelo. ${error}`);
+
+            return res.status(500).json({
+                mensagem: "Não foi possível recuperar o produto."
             });
         }
     }

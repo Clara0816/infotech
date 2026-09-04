@@ -75,5 +75,3 @@ export class DatabaseModel {
         return this._pool;
     }
 }
-
-export default DatabaseModel;
